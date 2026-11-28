@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 enum BirdType { broiler, layer, kienyeji }
 enum FeedType { starter, grower, finisher, layersMash }
 
