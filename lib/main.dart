@@ -79,8 +79,129 @@ class VaccinesScreen extends StatelessWidget{const VaccinesScreen({super.key,req
  @override Widget build(BuildContext context){final tasks=store.vaccines.map((v){final matches=store.flocks.where((f)=>f.id==v.batchId);final b=matches.isEmpty?null:matches.first;final age=b?.ageDays??0;final status=v.completedAt!=null?'Done':age>v.day?'Overdue':age==v.day?'Due today':'Upcoming';return (v,b,status);}).toList();return PageFrame(title:'Health & biosecurity',subtitle:'Age-based vaccine milestones for every flock',child:Column(children:[for(final t in tasks)Card(child:ListTile(leading:Icon(t.$3=='Done'?Icons.verified:t.$3=='Overdue'?Icons.warning_amber:Icons.medical_services,color:t.$3=='Overdue'?Colors.red:Theme.of(context).colorScheme.primary),title:Text(t.$1.name,style:const TextStyle(fontWeight:FontWeight.bold)),subtitle:Text('${t.$2?.name??'Batch'} • Day ${t.$1.day} • ${t.$3}'),trailing:t.$1.completedAt!=null?const Icon(Icons.check_circle,color:Colors.green):TextButton(onPressed:()=>_complete(t.$1),child:const Text('Complete'))))]));}
  Future<void> _complete(VaccineTask v)async{final i=store.vaccines.indexOf(v);store.vaccines[i]=VaccineTask(name:v.name,day:v.day,batchId:v.batchId,completedAt:DateTime.now());await store.persist();onChanged();}
 }
-class SettingsScreen extends StatelessWidget{const SettingsScreen({super.key,required this.store,required this.theme,required this.admin,required this.onTheme,required this.onRole});final FarmStore store;final FarmTheme theme;final bool admin;final ValueChanged<FarmTheme> onTheme;final ValueChanged<bool> onRole;
- @override Widget build(BuildContext context)=>PageFrame(title:'Farm settings',subtitle:'Workspace, access control and device storage',child:Column(children:[Card(child:Column(children:[ListTile(title:const Text('Appearance'),subtitle:const Text('Choose your working environment'),leading:const Icon(Icons.palette_outlined)),Padding(padding:const EdgeInsets.all(12),child:Wrap(spacing:8,children:[for(final t in FarmTheme.values)ChoiceChip(label:Text(t.name),selected:t==theme,onSelected:(_)=>onTheme(t))]))])),Card(child:SwitchListTile(title:const Text('Farm Owner / Agronomist'),subtitle:Text(admin?'Full reporting and configuration access':'Field staff entry access'),value:admin,onChanged:onRole)),Card(child:ListTile(leading:const Icon(Icons.storage),title:const Text('Local offline database'),subtitle:Text('${store.flocks.length} flocks • ${store.eggs.length} egg logs • ${store.vaccines.length} vaccine tasks'),trailing:const Chip(label:Text('Saved locally')))),Card(child:ListTile(leading:const Icon(Icons.android),title:const Text('Android APK Center'),subtitle:const Text('Download the latest signed release build'),trailing:FilledButton(onPressed:()=>_download(context),child:const Text('Download APK')))),if(admin)Card(child:ListTile(leading:const Icon(Icons.file_download_outlined),title:const Text('Export farm snapshot'),subtitle:const Text('Copy a JSON backup of flock and egg records'),onTap:()=>_export(context))) ]));}
- Future<void> _download(BuildContext c) async {const url='https://github.com/kennedy-blip/soko-kuku/releases/latest/download/app-release.apk';final ok=await launchUrl(Uri.parse(url),mode:LaunchMode.externalApplication);if(!ok&&c.mounted){Clipboard.setData(const ClipboardData(text:url));ScaffoldMessenger.of(c).showSnackBar(const SnackBar(content:Text('Download link copied to clipboard.')));}}
- void _export(BuildContext c){final data=jsonEncode({'flocks':store.flocks.map((e)=>e.toJson()).toList(),'eggs':store.eggs.map((e)=>e.toJson()).toList(),'vaccines':store.vaccines.map((e)=>e.toJson()).toList()});Clipboard.setData(ClipboardData(text:data));ScaffoldMessenger.of(c).showSnackBar(const SnackBar(content:Text('Farm JSON snapshot copied to clipboard.')));}
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({
+    super.key,
+    required this.store,
+    required this.theme,
+    required this.admin,
+    required this.onTheme,
+    required this.onRole,
+  });
+
+  final FarmStore store;
+  final FarmTheme theme;
+  final bool admin;
+  final ValueChanged<FarmTheme> onTheme;
+  final ValueChanged<bool> onRole;
+
+  @override
+  Widget build(BuildContext context) {
+    return PageFrame(
+      title: 'Farm settings',
+      subtitle: 'Workspace, access control and device storage',
+      child: Column(
+        children: [
+          Card(
+            child: Column(
+              children: [
+                const ListTile(
+                  title: Text('Appearance'),
+                  subtitle: Text('Choose your working environment'),
+                  leading: Icon(Icons.palette_outlined),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final value in FarmTheme.values)
+                        ChoiceChip(
+                          label: Text(value.name),
+                          selected: value == theme,
+                          onSelected: (_) => onTheme(value),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Card(
+            child: SwitchListTile(
+              title: const Text('Farm Owner / Agronomist'),
+              subtitle: Text(
+                admin
+                    ? 'Full reporting and configuration access'
+                    : 'Field staff entry access',
+              ),
+              value: admin,
+              onChanged: onRole,
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.storage),
+              title: const Text('Local offline database'),
+              subtitle: Text(
+                '${store.flocks.length} flocks • '
+                '${store.eggs.length} egg logs • '
+                '${store.vaccines.length} vaccine tasks',
+              ),
+              trailing: const Chip(label: Text('Saved locally')),
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.android),
+              title: const Text('Android APK Center'),
+              subtitle: const Text('Download the latest release build'),
+              trailing: FilledButton(
+                onPressed: () => _download(context),
+                child: const Text('Download APK'),
+              ),
+            ),
+          ),
+          if (admin)
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.file_download_outlined),
+                title: const Text('Export farm snapshot'),
+                subtitle: const Text(
+                  'Copy a JSON backup of flock and egg records',
+                ),
+                onTap: () => _export(context),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _download(BuildContext context) async {
+    const url =
+        'https://github.com/kennedy-blip/soko-kuku/releases/latest/download/app-release.apk';
+    final opened = await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && context.mounted) {
+      await Clipboard.setData(const ClipboardData(text: url));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Download link copied to clipboard.')),
+      );
+    }
+  }
+
+  void _export(BuildContext context) {
+    final data = jsonEncode({
+      'flocks': store.flocks.map((flock) => flock.toJson()).toList(),
+      'eggs': store.eggs.map((entry) => entry.toJson()).toList(),
+      'vaccines': store.vaccines.map((task) => task.toJson()).toList(),
+    });
+    Clipboard.setData(ClipboardData(text: data));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Farm JSON snapshot copied to clipboard.')),
+    );
+  }
 }
