@@ -25,7 +25,43 @@ class _FarmShellState extends State<FarmShell>{
 }
 
 class Brand extends StatelessWidget{const Brand({super.key});@override Widget build(BuildContext context)=>Row(children:[Container(width:40,height:40,decoration:BoxDecoration(color:Theme.of(context).colorScheme.primary.withValues(alpha:.18),borderRadius:BorderRadius.circular(13)),child:const Icon(Icons.egg_alt,color:Color(0xffd8a64c))),const SizedBox(width:10),Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('SokoKuku',style:Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight:FontWeight.w900)),Text('POULTRY OPERATIONS OS',style:Theme.of(context).textTheme.labelSmall?.copyWith(letterSpacing:1.3))])]);}
-class PageFrame extends StatelessWidget{const PageFrame({super.key,required this.title,required this.subtitle,required this.child, this.action});final String title,subtitle;final Widget child;final Widget? action;@override Widget build(BuildContext context)=>SingleChildScrollView(padding:const EdgeInsets.fromLTRB(20,12,20,28),child:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:1180),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight:FontWeight.w900)),Text(subtitle,style:Theme.of(context).textTheme.bodyMedium?.copyWith(color:Theme.of(context).hintColor))])),if(action!=null)action!]),const SizedBox(height:22),child])));}
+class PageFrame extends StatelessWidget {
+  const PageFrame({super.key, required this.title, required this.subtitle, required this.child, this.action});
+  final String title, subtitle;
+  final Widget child;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1180),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(title, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900)),
+                          Text(subtitle, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).hintColor)),
+                        ],
+                      ),
+                    ),
+                    if (action != null) action!,
+                  ],
+                ),
+                const SizedBox(height: 22),
+                child,
+              ],
+            ),
+          ),
+        ),
+      );
+}
 class Metric extends StatelessWidget{const Metric(this.label,this.value,this.icon,{super.key,this.note = ''});final String label,value;final String note;final IconData icon;@override Widget build(BuildContext context)=>Card(child:Padding(padding:const EdgeInsets.all(17),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(icon,color:Theme.of(context).colorScheme.primary),const SizedBox(height:12),Text(value,style:Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight:FontWeight.w900)),Text(label,style:const TextStyle(fontWeight:FontWeight.w700)),if(note.isNotEmpty)Text(note,style:Theme.of(context).textTheme.bodySmall)])));}
 class FlocksScreen extends StatelessWidget{const FlocksScreen({super.key,required this.store,required this.admin,required this.onChanged});final FarmStore store;final bool admin;final VoidCallback onChanged;
  @override Widget build(BuildContext context){final active=store.flocks.where((e)=>!e.closed).toList();return PageFrame(title:'Flock command',subtitle:'Live bird count, feed efficiency and batch performance',action:FilledButton.icon(onPressed:()=>_add(context),icon:const Icon(Icons.add),label:const Text('New flock')),child:Column(children:[GridView.count(crossAxisCount:MediaQuery.sizeOf(context).width>700?3:2,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),childAspectRatio:1.65,children:[Metric('Active birds','${store.totalBirds}',Icons.pets,note:'Across active houses'),Metric('Active batches','${active.length}',Icons.home_work,note:'Registered flocks'),Metric('Feed logged','${active.fold<double>(0,(s,e)=>s+e.feedKg).toStringAsFixed(0)} kg',Icons.grass,note:'All recorded feed')]),const SizedBox(height:14),for(final b in store.flocks)Card(child:ExpansionTile(title:Text(b.name,style:const TextStyle(fontWeight:FontWeight.bold)),subtitle:Text('${b.house} • ${b.type.name.toUpperCase()} • Day ${b.ageDays}'),trailing:Text('${b.liveBirds} birds',style:const TextStyle(fontWeight:FontWeight.bold)),childrenPadding:const EdgeInsets.all(16),children:[Wrap(spacing:10,runSpacing:10,children:[_pill('FCR ${b.fcr.toStringAsFixed(2)}'),_pill('Feed ${b.feedKg.toStringAsFixed(1)} kg'),_pill('Mortality ${b.mortality}'),_pill('Weight ${b.sampleWeightKg.toStringAsFixed(2)} kg')]),const SizedBox(height:12),Row(children:[OutlinedButton.icon(onPressed:()=>_feed(context,b),icon:const Icon(Icons.add),label:const Text('Log feed')),OutlinedButton.icon(onPressed:()=>_mortality(context,b),icon:const Icon(Icons.remove_circle_outline),label:const Text('Mortality')),if(admin)TextButton(onPressed:()=>_weight(context,b),child:const Text('Update weight'))])]))]));}
