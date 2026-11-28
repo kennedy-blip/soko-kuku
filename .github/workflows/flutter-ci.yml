@@ -20,7 +20,7 @@ jobs:
       - run: dart format lib
       - run: flutter analyze
       - run: flutter test
-      - run: flutter create . --platforms web
+      - run: flutter create . --platforms web,android
       - run: flutter build web --wasm --release
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
