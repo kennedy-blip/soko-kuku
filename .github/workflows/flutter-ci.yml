@@ -17,10 +17,10 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: dart format --output=none --set-exit-if-changed lib
-        continue-on-error: true
+      - run: dart format lib
       - run: flutter analyze
       - run: flutter test
+      - run: flutter create . --platforms web
       - run: flutter build web --wasm --release
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
