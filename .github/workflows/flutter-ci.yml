@@ -1,0 +1,36 @@
+name: Flutter CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib
+        continue-on-error: true
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build web --wasm --release
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: soko-kuku-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+      - uses: softprops/action-gh-release@v2
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          tag_name: latest
+          name: SokoKuku Latest Android Build
+          files: build/app/outputs/flutter-apk/app-release.apk
+          make_latest: true
