@@ -7,4 +7,5 @@ fi
 flutter --version
 flutter config --enable-web
 flutter pub get
+flutter create . --platforms web
 flutter build web --wasm --release
