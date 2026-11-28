@@ -1,5 +1,5 @@
 import 'dart:ui';
-import 'package:flutter/material_ui.dart';
+import 'package:flutter/material.dart';
 
 class GlassPanel extends StatelessWidget {
   const GlassPanel({super.key, required this.child, this.padding = const EdgeInsets.all(18), this.radius = 22});
